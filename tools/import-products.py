@@ -4,6 +4,7 @@
 Përdorim:
   python3 tools/import-products.py --manifest ~/Desktop/watches/ready/produktet.json --dry-run
   python3 tools/import-products.py --manifest ~/Desktop/watches/ready/produktet.json --url https://amewatches.com
+  python3 tools/import-products.py --hide-without-photos --url https://amewatches.com   (fsheh orët pa foto)
 
 Fjalëkalimi i adminit kërkohet në terminal (nuk shfaqet dhe nuk ruhet).
 Variabla AME_ADMIN_PASSWORD përdoret vetëm për prova automatike lokale.
@@ -87,6 +88,41 @@ def ensure_categories(base, token, wanted, brands):
     return {c["slug"]: c["id"] for c in call(base, "GET", "/api/admin/categories", token)[1]}
 
 
+def product_body(current, **changes):
+    """Të dhënat e plota të orës për PUT, që të mos humbasë asgjë (as SALE)."""
+    body = {k: current.get(k) for k in ("name", "modelCode", "brandId", "categoryId", "price", "stock",
+            "gender", "type", "caseSizeMm", "waterResistance", "movement", "description", "isActive", "oldPrice")}
+    body.update(changes)
+    return body
+
+
+def hide_without_photos(base, token, dry_run):
+    """Fsheh nga dyqani çdo orë aktive që nuk ka asnjë foto."""
+    targets, page = [], 1
+    while True:
+        _, data = call(base, "GET", f"/api/admin/products?isActive=true&pageSize=100&page={page}", token)
+        targets += [item for item in data["items"] if not item.get("imageUrl")]
+        if page * data["pageSize"] >= data["totalCount"]:
+            break
+        page += 1
+    print(f"{len(targets)} ora aktive pa foto:")
+    for item in targets:
+        print(f'  {item["modelCode"]:<16} {item["name"]}')
+    if dry_run:
+        print("(provë: asgjë nuk u ndryshua)")
+        return
+    failed = []
+    for item in targets:
+        _, current = call(base, "GET", f"/api/admin/products/{item['id']}", token)
+        status, result = call(base, "PUT", f"/api/admin/products/{item['id']}", token, body=product_body(current, isActive=False))
+        if status != 200:
+            failed.append(f"{item['modelCode']}: ({status}) {message(result)}")
+    print(f"\nU fshehën: {len(targets) - len(failed)}   Dështuan: {len(failed)}")
+    for line in failed:
+        print("  GABIM", line)
+    sys.exit(1 if failed else 0)
+
+
 def update_existing(base, token, products, categories):
     updated, missing, failed = [], [], []
     for p in products:
@@ -98,14 +134,7 @@ def update_existing(base, token, products, categories):
             print(f"  nuk ekziston  {code}")
             continue
         _, current = call(base, "GET", f"/api/admin/products/{match['id']}", token)
-        body = {
-            "name": current["name"], "modelCode": current["modelCode"], "brandId": current["brandId"],
-            "categoryId": current.get("categoryId"), "price": current["price"], "stock": current["stock"],
-            "gender": current["gender"], "type": current["type"], "caseSizeMm": current["caseSizeMm"],
-            "waterResistance": current.get("waterResistance"), "movement": current["movement"],
-            "description": current["description"], "isActive": current["isActive"],
-            "oldPrice": current.get("oldPrice"),  # pa këtë, përditësimi do ta hiqte SALE-n
-        }
+        body = product_body(current)  # përfshin edhe oldPrice, që përditësimi të mos e heqë SALE-n
         changes = []
         for field in EDITABLE:
             if field in p and body[field] != p[field]:
@@ -133,14 +162,30 @@ def update_existing(base, token, products, categories):
     sys.exit(1 if failed else 0)
 
 
+def login(base, email):
+    password = os.environ.get("AME_ADMIN_PASSWORD") or getpass.getpass(f"Fjalëkalimi i adminit ({email}): ")
+    status, result = call(base, "POST", "/api/auth/login", body={"email": email, "password": password})
+    if status != 200:
+        sys.exit(f"Hyrja dështoi ({status}): {message(result)}")
+    return result["token"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--manifest")
     parser.add_argument("--url", default="http://localhost:5260", help="adresa e dyqanit, p.sh. https://amewatches.com")
     parser.add_argument("--email", default=SHOP_EMAIL)
     parser.add_argument("--update", action="store_true", help="plotëson ora ekzistuese (pa prekur çmimin, stokun, fotot)")
+    parser.add_argument("--hide-without-photos", action="store_true", help="fsheh nga dyqani orët aktive pa asnjë foto")
     parser.add_argument("--dry-run", action="store_true", help="tregon planin pa u lidhur me dyqanin")
     args = parser.parse_args()
+    if args.hide_without_photos:
+        base = args.url.rstrip("/")
+        token = login(base, args.email)
+        hide_without_photos(base, token, args.dry_run)
+        return
+    if not args.manifest:
+        parser.error("duhet --manifest (ose --hide-without-photos)")
 
     manifest = os.path.abspath(os.path.expanduser(args.manifest))
     root = os.path.dirname(manifest)
@@ -172,11 +217,7 @@ def main():
         return
 
     base = args.url.rstrip("/")
-    password = os.environ.get("AME_ADMIN_PASSWORD") or getpass.getpass(f"Fjalëkalimi i adminit ({args.email}): ")
-    status, login = call(base, "POST", "/api/auth/login", body={"email": args.email, "password": password})
-    if status != 200:
-        sys.exit(f"Hyrja dështoi ({status}): {message(login)}")
-    token = login["token"]
+    token = login(base, args.email)
 
     brands = {b["slug"]: b["id"] for b in call(base, "GET", "/api/brands")[1]}
     categories = ensure_categories(base, token, wanted_categories, brands)
