@@ -71,7 +71,20 @@ def message(response):
     return str(response)
 
 
-EDITABLE = ["name", "description", "caseSizeMm", "waterResistance", "movement", "gender", "type"]
+EDITABLE = ["name", "description", "caseSizeMm", "waterResistance", "movement", "gender", "type", "isActive"]
+
+
+def ensure_categories(base, token, wanted, brands):
+    """Krijon kategoritë e skedarit ("categories": [{"name", "brand"}]) nëse mungojnë."""
+    existing = call(base, "GET", "/api/admin/categories", token)[1]
+    names = {c["name"].strip().lower() for c in existing}
+    for c in wanted:
+        if c["name"].strip().lower() in names:
+            continue
+        status, result = call(base, "POST", "/api/admin/categories", token,
+                              body={"name": c["name"], "brandId": brands[c["brand"]]})
+        print(f"  kategori e re  {c['name']}" if status == 201 else f"  GABIM kategoria {c['name']}: {message(result)}")
+    return {c["slug"]: c["id"] for c in call(base, "GET", "/api/admin/categories", token)[1]}
 
 
 def update_existing(base, token, products, categories):
@@ -91,6 +104,7 @@ def update_existing(base, token, products, categories):
             "gender": current["gender"], "type": current["type"], "caseSizeMm": current["caseSizeMm"],
             "waterResistance": current.get("waterResistance"), "movement": current["movement"],
             "description": current["description"], "isActive": current["isActive"],
+            "oldPrice": current.get("oldPrice"),  # pa këtë, përditësimi do ta hiqte SALE-n
         }
         changes = []
         for field in EDITABLE:
@@ -131,7 +145,9 @@ def main():
     manifest = os.path.abspath(os.path.expanduser(args.manifest))
     root = os.path.dirname(manifest)
     with open(manifest, encoding="utf-8") as file:
-        products = json.load(file)["products"]
+        data = json.load(file)
+    products = data["products"]
+    wanted_categories = data.get("categories", [])
 
     problems = []
     for product in products:
@@ -163,7 +179,7 @@ def main():
     token = login["token"]
 
     brands = {b["slug"]: b["id"] for b in call(base, "GET", "/api/brands")[1]}
-    categories = {c["slug"]: c["id"] for c in call(base, "GET", "/api/admin/categories", token)[1]}
+    categories = ensure_categories(base, token, wanted_categories, brands)
 
     if args.update:
         update_existing(base, token, products, categories)
