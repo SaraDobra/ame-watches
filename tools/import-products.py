@@ -149,7 +149,8 @@ def main():
         print(f"{len(products)} ora, {sum(len(p['images']) for p in products)} foto:")
         for p in products:
             state = "e dukshme" if p["isActive"] else "e fshehur"
-            print(f'  {p["modelCode"]:<16} {p["name"]:<28} {p["price"]:>6} €  {p["category"] or "-":<26} {len(p["images"])} foto, {state}')
+            sale = f' (ishte {p["oldPrice"]} €)' if p.get("oldPrice") else ""
+            print(f'  {p["modelCode"]:<16} {p["name"]:<34} {p["price"]:>6} €{sale:<14}  {p["category"] or "-":<26} {len(p["images"])} foto, {state}')
     if args.dry_run:
         print("(provë: nuk u krijua asgjë)")
         return
@@ -189,6 +190,7 @@ def main():
             "gender": p["gender"], "type": p["type"], "caseSizeMm": p.get("caseSizeMm"),
             "waterResistance": p.get("waterResistance"), "movement": p.get("movement"),
             "description": p.get("description"), "isActive": p["isActive"],
+            "oldPrice": p.get("oldPrice"),
         }
         status, result = call(base, "POST", "/api/admin/products", token, body=body)
         if status != 201:
