@@ -1,13 +1,13 @@
 const GENDERS: Record<string, string> = {
-  Men: 'Burra',
-  Women: 'Gra',
+  Men: 'Meshkuj',
+  Women: 'Femra',
   Unisex: 'Unisex'
 };
 
 const TYPES: Record<string, string> = {
   Analog: 'Analoge',
-  Digital: 'Dixhitale',
-  AnalogDigital: 'Analoge dhe dixhitale'
+  Digital: 'Digjitale',
+  AnalogDigital: 'Analoge dhe digjitale'
 };
 
 export const genderLabel = (value: string): string => GENDERS[value] ?? value;

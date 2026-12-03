@@ -56,7 +56,7 @@ const TONES = ['black', 'navy', 'ivory', 'green'] as const;
           }
         </button>
       } @else {
-        <button type="button" class="buy" disabled>Shitur</button>
+        <button type="button" class="buy buy--sold" disabled>Shitur</button>
       }
     </div>
     </div>
@@ -66,7 +66,8 @@ const TONES = ['black', 'navy', 'ivory', 'green'] as const;
     .link { display: block; text-decoration: none; color: inherit; flex: 1; }
     .card:hover { box-shadow: var(--shadow-lift); transform: translateY(-5px); border-color: #d9cfb8; }
     .media { position: relative; background: radial-gradient(circle at 50% 40%, #fbf9f4, #efe9dc); padding: 1.6rem 3.2rem 1rem; }
-    .media--photo { background: #fff; padding: 1rem; overflow: hidden; }
+    .media--photo { background: #fff; padding: 1rem; overflow: hidden; height: 300px; }
+    .media.media--photo img.main { position: absolute; left: 1rem; top: 1rem; width: calc(100% - 2rem); height: calc(100% - 2rem); }
     .media img.main { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; transition: transform 0.9s var(--ease), opacity 0.5s var(--ease); }
     .media img.alt { position: absolute; left: 1rem; top: 1rem; width: calc(100% - 2rem); height: calc(100% - 2rem); object-fit: contain; background: #fff; opacity: 0; transition: opacity 0.6s var(--ease), transform 0.9s var(--ease); }
     @media (hover: hover) {
@@ -79,7 +80,7 @@ const TONES = ['black', 'navy', 'ivory', 'green'] as const;
     .sale { position: absolute; top: 0.9rem; left: 0.9rem; z-index: 1; background: #d3202f; color: #fff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; padding: 0.34rem 0.8rem; border-radius: var(--radius-pill); }
     .old { color: var(--muted); font-size: 0.95rem; margin-right: 0.45rem; }
     .now { color: #d3202f; }
-    .tag { position: absolute; top: 0.9rem; right: 0.9rem; background: var(--ink); color: #fff; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.32rem 0.75rem; border-radius: var(--radius-pill); }
+    .tag { position: absolute; top: 0.9rem; right: 0.9rem; background: #d3202f; font-weight: 700; color: #fff; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.32rem 0.75rem; border-radius: var(--radius-pill); }
     .info { padding: 1.2rem 1.4rem 1rem; text-align: center; display: flex; flex-direction: column; gap: 0.25rem; }
     .brand { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-dark); }
     h3 { font-size: 1.55rem; margin: 0.1rem 0 0; }
@@ -89,10 +90,12 @@ const TONES = ['black', 'navy', 'ivory', 'green'] as const;
     .buy svg { color: var(--gold-light); }
     .buy:hover:not(:disabled) { background: #2a2a2e; transform: translateY(-1px); }
     .buy:disabled { opacity: 0.5; cursor: not-allowed; }
+    .buy--sold:disabled { opacity: 1; background: #fff; border-color: #d3202f; color: #d3202f; }
     .cartbtn { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; color: var(--ink); cursor: pointer; transition: border-color 0.25s var(--ease), background 0.25s var(--ease), color 0.25s var(--ease); }
     .cartbtn:hover:not(:disabled) { border-color: var(--ink); }
     .cartbtn--done, .cartbtn--done:hover:not(:disabled) { background: #2f6b45; border-color: #2f6b45; color: #fff; }
     .cartbtn:disabled { opacity: 0.55; cursor: wait; }
+    @media (max-width: 540px) { .media--photo { height: 250px; } }
     @media (max-width: 520px) { .actions { padding: 0 0.7rem 0.9rem; gap: 0.4rem; } .buy { font-size: 0.76rem; gap: 0.3rem; } }
     .price { font-family: var(--font-display); font-variant-numeric: lining-nums; font-size: 1.35rem; font-weight: 500; margin-top: 0.7rem; }
   `

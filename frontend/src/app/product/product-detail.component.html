@@ -76,7 +76,7 @@
         }
 
         <div class="buyrow">
-          <button type="button" class="btn buy" [disabled]="!product()!.inStock" (click)="buyNow()">
+          <button type="button" class="btn buy" [class.buy--sold]="!product()!.inStock" [disabled]="!product()!.inStock" (click)="buyNow()">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M13.2 2 4.5 13.4c-.3.4 0 1 .5 1h5.1l-1.1 7.2c-.1.6.7.9 1 .4l8.6-11.5c.3-.4 0-1-.5-1h-5l1.1-6.9c.1-.6-.7-.9-1-.4Z"/></svg>
             {{ product()!.inStock ? 'Blej tani' : 'Shitur' }}
           </button>

@@ -148,7 +148,7 @@ export class ProductDetailComponent {
   stockText(): string {
     const p = this.product();
     if (!p || !p.inStock) return 'Shitur';
-    return p.stock <= 3 ? `Vetëm ${p.stock} copë në stok` : 'Në stok';
+    return 'Në stok';
   }
 
   private updateHead(product: ProductDetail | null): void {
