@@ -20,9 +20,11 @@ import { ImgPipe } from '../../pipes/img.pipe';
         <div class="tools">
           <input class="adm-input find" type="search" placeholder="Kërko: emër ose kod" aria-label="Kërko produkt"
                  [value]="search()" (change)="setSearch($event)">
-          <a routerLink="/admin/produktet/new" class="adm-btn">+ Produkt i ri</a>
+          <a routerLink="/admin/produktet/new" queryParamsHandling="preserve" class="adm-btn">+ Produkt i ri</a>
         </div>
       </div>
+
+      @if (notice()) { <p class="adm-ok" role="status">{{ notice() }}</p> }
 
       <div class="adm-chips" role="group" aria-label="Filtro">
         @for (f of filters; track f.value) {
@@ -50,7 +52,7 @@ import { ImgPipe } from '../../pipes/img.pipe';
                   <td class="thumb">
                     @if (p.imageUrl) { <img [src]="p.imageUrl | appImg" alt="" width="48" height="48" loading="lazy"> } @else { <span class="none">—</span> }
                   </td>
-                  <td><a [routerLink]="['/admin/produktet', p.id]"><strong>{{ p.name }}</strong></a><br><small class="code">{{ p.modelCode }}</small></td>
+                  <td><a [routerLink]="['/admin/produktet', p.id]" queryParamsHandling="preserve"><strong>{{ p.name }}</strong></a><br><small class="code">{{ p.modelCode }}</small></td>
                   <td>{{ p.brand }}</td>
                   <td class="num">{{ p.price | number: '1.0-2' }} €@if ((p.oldPrice ?? 0) > p.price) { <br><small class="sale-tag">SALE</small> }</td>
                   <td class="num"><span class="adm-badge" [class.adm-badge--Cancelled]="p.stock === 0" [class.adm-badge--Pending]="p.stock > 0 && p.stock <= 2">{{ p.stock }}</span></td>
@@ -62,7 +64,7 @@ import { ImgPipe } from '../../pipes/img.pipe';
                     <small class="state">{{ p.isActive ? 'Aktive' : 'E fshehur' }}</small>
                   </td>
                   <td class="num actions">
-                    <a [routerLink]="['/admin/produktet', p.id]" class="adm-btn adm-btn--ghost adm-btn--small">Ndrysho</a>
+                    <a [routerLink]="['/admin/produktet', p.id]" queryParamsHandling="preserve" class="adm-btn adm-btn--ghost adm-btn--small">Ndrysho</a>
                     @if (confirming() === p.id) {
                       <span class="ask">Fshi?</span>
                       <button type="button" class="adm-btn adm-btn--small" [disabled]="busy() === p.id" (click)="remove(p)">Po</button>
@@ -128,6 +130,8 @@ export class AdminProductsComponent {
   busy = signal<number | null>(null);
   confirming = signal<number | null>(null);
   deleteError = signal('');
+  /** Mesazhi nga forma ("Ndryshimet u ruajtën.") pas kthimit te lista. */
+  notice = signal<string>(this.router.getCurrentNavigation()?.extras.state?.['notice'] ?? '');
 
   constructor() {
     afterNextRender(() => {

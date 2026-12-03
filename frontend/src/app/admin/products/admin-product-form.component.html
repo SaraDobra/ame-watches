@@ -1,5 +1,5 @@
 <div class="adm-page">
-  <a routerLink="/admin/produktet" class="back">← Të gjitha produktet</a>
+  <a routerLink="/admin/produktet" [queryParams]="listParams" class="back">← Të gjitha produktet</a>
 
   @if (loading()) {
     <div class="sk"></div>
@@ -69,13 +69,13 @@
         <div class="adm-field">
           <label for="gender">Për</label>
           <select id="gender" formControlName="gender">
-            <option value="Women">Gra</option><option value="Men">Burra</option><option value="Unisex">Unisex</option>
+            <option value="Women">Femra</option><option value="Men">Meshkuj</option><option value="Unisex">Unisex</option>
           </select>
         </div>
         <div class="adm-field">
           <label for="type">Lloji</label>
           <select id="type" formControlName="type">
-            <option value="Analog">Analoge</option><option value="Digital">Dixhitale</option><option value="AnalogDigital">Analoge dhe dixhitale</option>
+            <option value="Analog">Analoge</option><option value="Digital">Digjitale</option><option value="AnalogDigital">Analoge dhe digjitale</option>
           </select>
         </div>
         <div class="adm-field">

@@ -19,8 +19,9 @@ const SORTS = [
 
 const GENDERS = [
   { value: '', label: 'Të gjitha' },
-  { value: 'Women', label: 'Gra' },
-  { value: 'Men', label: 'Burra' }
+  { value: 'Women', label: 'Femra' },
+  { value: 'Men', label: 'Meshkuj' },
+  { value: 'Unisex', label: 'Unisex' }
 ] as const;
 
 @Component({
@@ -53,7 +54,7 @@ export class CatalogComponent implements OnInit {
   ngOnInit(): void {
     this.title.setTitle('Koleksioni | amé watches');
     this.seo.setCanonical('/ora');
-    this.meta.updateTag({ name: 'description', content: 'Ora origjinale Casio dhe Q&Q për gra dhe për burra, me garanci 1 vit dhe dërgesë falas.' });
+    this.meta.updateTag({ name: 'description', content: 'Ora origjinale Casio dhe Q&Q për femra dhe për meshkuj, me garanci 1 vit dhe dërgesë falas.' });
 
     this.catalog.getBrands().pipe(catchError(() => of([] as Brand[])), takeUntilDestroyed(this.destroyRef))
       .subscribe(brands => this.brands.set(brands));

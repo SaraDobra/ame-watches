@@ -4,6 +4,7 @@
       <span class="eyebrow rise" style="--d: 0ms">Casio &nbsp;·&nbsp; Q&amp;Q</span>
       <h1 class="rise" style="--d: 120ms">Ora origjinale, të përzgjedhura për çdo stil.</h1>
       <p class="rise" style="--d: 260ms">Modele autentike me garanci 1 vit nga amé watches dhe dërgesë falas në gjithë vendin.</p>
+      <app-search-box class="hero-search rise" style="--d: 330ms" (search)="search($event)" />
       <div class="actions rise" style="--d: 400ms">
         <a routerLink="/ora" class="btn btn--gold">Shiko koleksionin</a>
         <a routerLink="/" fragment="brendet" class="btn btn--ghost">Zbulo brendet</a>
@@ -54,7 +55,7 @@
     <article class="brand brand--casio" appReveal>
       <span class="eyebrow">Brendi</span>
       <h2>Casio</h2>
-      <p>Markë japoneze e njohur për saktësi dhe qëndrueshmëri, me modele për gra dhe për burra.</p>
+      <p>Markë japoneze e njohur për saktësi dhe qëndrueshmëri, me modele për femra dhe për meshkuj.</p>
       <a routerLink="/ora" [queryParams]="{ brand: 'casio' }" class="link">{{ brandCount('casio') }} · Shiko modelet <span aria-hidden="true">→</span></a>
     </article>
     <article class="brand brand--qq" [appReveal]="140">

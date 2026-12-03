@@ -37,6 +37,8 @@ export class AdminProductFormComponent {
   errors = signal<string[]>([]);
   saved = signal('');
   createdNotice = signal(this.route.snapshot.queryParamMap.has('created'));
+  /** Faqja dhe filtrat e listës nga erdhëm (p.sh. ?page=2&search=gold), për t'u kthyer aty pas ruajtjes. */
+  readonly listParams = (({ created, ...rest }) => rest)(this.route.snapshot.queryParams);
   uploading = signal(false);
   imageError = signal('');
   dragging = signal(false);
@@ -125,12 +127,8 @@ export class AdminProductFormComponent {
     request.subscribe({
       next: product => {
         this.saving.set(false);
-        if (this.id === null) {
-          this.router.navigate(['/admin/produktet', product.id], { queryParams: { created: 1 } });
-        } else {
-          this.fill(product);
-          this.saved.set('Ndryshimet u ruajtën.');
-        }
+        const notice = this.id === null ? `Produkti "${product.name}" u krijua.` : `Ndryshimet te "${product.name}" u ruajtën.`;
+        this.router.navigate(['/admin/produktet'], { queryParams: this.listParams, state: { notice } });
       },
       error: (err: unknown) => {
         this.saving.set(false);
