@@ -5,7 +5,7 @@
 .crumbs a { text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
 
-.layout { display: grid; grid-template-columns: 310px 1fr; gap: 2.6rem; padding-top: 3rem; padding-bottom: 2rem; align-items: start; }
+.layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 2.6rem; padding-top: 3rem; padding-bottom: 2rem; align-items: start; }
 .toggle { display: none; }
 
 .filters { position: sticky; top: 110px; }
@@ -29,7 +29,7 @@
 .sort select:hover { border-color: #d9cfb8; }
 .sort select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring); }
 
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
 .grid { transition: opacity 0.25s var(--ease); }
 .grid.dim { opacity: 0.45; pointer-events: none; }
 .grid app-product-card { animation: rise 0.7s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
@@ -44,20 +44,21 @@
 .empty p { color: var(--muted); margin: 0 0 1.6rem; }
 .btn--dark { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-.pager { display: flex; justify-content: center; gap: 0.4rem; margin-top: 2.6rem; }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 2.6rem; }
 .pager button { min-width: 2.6rem; height: 2.6rem; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--paper); font: inherit; cursor: pointer; color: var(--ink); }
 .pager button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .pager button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 @media (max-width: 1000px) {
-  .grid { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 820px) {
-  .layout { grid-template-columns: 1fr; gap: 1.4rem; padding-top: 1.6rem; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-top: 1.6rem; }
   .toggle { display: block; border: 1px solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); padding: 0.8rem; font: inherit; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.72rem; cursor: pointer; }
   .filters { display: none; position: static; padding: 1.4rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
   .filters--open { display: block; }
 }
 @media (max-width: 540px) {
-  .grid { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .pager button { min-width: 2.25rem; height: 2.25rem; }
 }

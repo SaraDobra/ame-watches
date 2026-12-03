@@ -66,7 +66,8 @@ const TONES = ['black', 'navy', 'ivory', 'green'] as const;
     .link { display: block; text-decoration: none; color: inherit; flex: 1; }
     .card:hover { box-shadow: var(--shadow-lift); transform: translateY(-5px); border-color: #d9cfb8; }
     .media { position: relative; background: radial-gradient(circle at 50% 40%, #fbf9f4, #efe9dc); padding: 1.6rem 3.2rem 1rem; }
-    .media--photo { background: #fff; padding: 1rem; overflow: hidden; }
+    .media--photo { background: #fff; padding: 1rem; overflow: hidden; height: 300px; }
+    .media.media--photo img.main { position: absolute; left: 1rem; top: 1rem; width: calc(100% - 2rem); height: calc(100% - 2rem); }
     .media img.main { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; transition: transform 0.9s var(--ease), opacity 0.5s var(--ease); }
     .media img.alt { position: absolute; left: 1rem; top: 1rem; width: calc(100% - 2rem); height: calc(100% - 2rem); object-fit: contain; background: #fff; opacity: 0; transition: opacity 0.6s var(--ease), transform 0.9s var(--ease); }
     @media (hover: hover) {
@@ -94,6 +95,7 @@ const TONES = ['black', 'navy', 'ivory', 'green'] as const;
     .cartbtn:hover:not(:disabled) { border-color: var(--ink); }
     .cartbtn--done, .cartbtn--done:hover:not(:disabled) { background: #2f6b45; border-color: #2f6b45; color: #fff; }
     .cartbtn:disabled { opacity: 0.55; cursor: wait; }
+    @media (max-width: 540px) { .media--photo { height: 250px; } }
     @media (max-width: 520px) { .actions { padding: 0 0.7rem 0.9rem; gap: 0.4rem; } .buy { font-size: 0.76rem; gap: 0.3rem; } }
     .price { font-family: var(--font-display); font-variant-numeric: lining-nums; font-size: 1.35rem; font-weight: 500; margin-top: 0.7rem; }
   `
