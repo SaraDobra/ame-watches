@@ -158,11 +158,16 @@ public class CatalogService : ICatalogService
     private static string EscapeLike(string text)
         => text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_").Replace("[", "\\[");
 
-    private static IQueryable<Product> Sort(IQueryable<Product> products, ProductSort sort) => sort switch
+    private static IQueryable<Product> Sort(IQueryable<Product> products, ProductSort sort)
     {
-        ProductSort.PriceAsc => products.OrderBy(p => p.Price).ThenBy(p => p.Id),
-        ProductSort.PriceDesc => products.OrderByDescending(p => p.Price).ThenBy(p => p.Id),
-        ProductSort.Name => products.OrderBy(p => p.Name).ThenBy(p => p.Id),
-        _ => products.OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
-    };
+        // Orët e shitura dalin gjithmonë në fund, pas atyre që janë në stok.
+        var inStockFirst = products.OrderBy(p => p.Stock > 0 ? 0 : 1);
+        return sort switch
+        {
+            ProductSort.PriceAsc => inStockFirst.ThenBy(p => p.Price).ThenBy(p => p.Id),
+            ProductSort.PriceDesc => inStockFirst.ThenByDescending(p => p.Price).ThenBy(p => p.Id),
+            ProductSort.Name => inStockFirst.ThenBy(p => p.Name).ThenBy(p => p.Id),
+            _ => inStockFirst.ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
+        };
+    }
 }
