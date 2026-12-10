@@ -122,6 +122,36 @@ public class CatalogServiceTests
         Assert.Equal(189m, desc.First());
     }
 
+    [Theory]
+    [InlineData(ProductSort.Newest)]
+    [InlineData(ProductSort.PriceAsc)]
+    [InlineData(ProductSort.PriceDesc)]
+    [InlineData(ProductSort.Name)]
+    public async Task Products_SoldOutWatchesComeLast_ForEverySort(ProductSort sort)
+    {
+        var (db, service) = await Setup();
+        using var _ = db;
+        // Bëj të shitura orën më të lirë dhe më të renë, që pa këtë rregull do të dilnin të parat.
+        var cheapest = await db.Context.Products.Where(p => p.IsActive).OrderBy(p => p.Price).FirstAsync();
+        var newest = await db.Context.Products.Where(p => p.IsActive).OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id).FirstAsync();
+        cheapest.Stock = 0;
+        newest.Stock = 0;
+        await db.Context.SaveChangesAsync();
+
+        var items = (await service.GetProducts(new ProductQuery { Sort = sort, PageSize = 48 })).Items;
+
+        var firstSoldOut = items.ToList().FindIndex(p => !p.InStock);
+        Assert.True(firstSoldOut > 0);
+        Assert.All(items.Skip(firstSoldOut), p => Assert.False(p.InStock));
+        Assert.Equal(2, items.Count(p => !p.InStock));
+
+        if (sort == ProductSort.PriceAsc)
+        {
+            var inStock = items.Take(firstSoldOut).Select(p => p.Price).ToList();
+            Assert.Equal(inStock.OrderBy(x => x), inStock);
+        }
+    }
+
     [Fact]
     public async Task Products_Paging_SplitsWithoutOverlap()
     {
