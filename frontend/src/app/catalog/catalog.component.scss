@@ -44,7 +44,8 @@
 .empty p { color: var(--muted); margin: 0 0 1.6rem; }
 .btn--dark { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-.pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 2.6rem; }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; margin-top: 2.6rem; }
+.pager .gap { min-width: 1.4rem; text-align: center; color: var(--muted); letter-spacing: 0.1em; }
 .pager button { min-width: 2.6rem; height: 2.6rem; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--paper); font: inherit; cursor: pointer; color: var(--ink); }
 .pager button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .pager button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -60,5 +61,7 @@
 }
 @media (max-width: 540px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .pager button { min-width: 2.25rem; height: 2.25rem; }
+  .pager { gap: 0.3rem; flex-wrap: nowrap; }
+  .pager button { min-width: 2.2rem; height: 2.2rem; padding: 0 0.35rem; font-size: 0.9rem; }
+  .pager .gap { min-width: 1rem; }
 }

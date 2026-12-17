@@ -110,9 +110,13 @@
       @if (result()!.totalPages > 1) {
         <nav class="pager" aria-label="Faqet">
           <button type="button" [disabled]="result()!.page <= 1" (click)="goToPage(result()!.page - 1)">‹</button>
-          @for (p of pages(); track p) {
-            <button type="button" [class.on]="p === result()!.page" [attr.aria-current]="p === result()!.page ? 'page' : null"
-                    (click)="goToPage(p)">{{ p }}</button>
+          @for (p of pages(); track $index) {
+            @if (p === null) {
+              <span class="gap" aria-hidden="true">…</span>
+            } @else {
+              <button type="button" [class.on]="p === result()!.page" [attr.aria-current]="p === result()!.page ? 'page' : null"
+                      [attr.aria-label]="'Faqja ' + p" (click)="goToPage(p)">{{ p }}</button>
+            }
           }
           <button type="button" [disabled]="result()!.page >= result()!.totalPages" (click)="goToPage(result()!.page + 1)">›</button>
         </nav>

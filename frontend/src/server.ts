@@ -68,8 +68,13 @@ app.get('/sitemap.xml', async (req, res) => {
 app.get(
   '**',
   express.static(browserDistFolder, {
+    // JS/CSS kanë hash në emër, ndaj mund të ruhen gjatë. HTML-ja jo: përndryshe
+    // shfletuesi mban versionin e vjetër të faqes edhe pas deploy-it.
     maxAge: '1y',
-    index: 'index.html'
+    index: false,
+    setHeaders: (res, path) => {
+      if (path.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+    }
   }),
 );
 
@@ -91,7 +96,10 @@ app.get('**', (req, res, next) => {
         { provide: API_INTERNAL_URL, useValue: process.env['API_INTERNAL_URL'] },
       ],
     })
-    .then((html) => res.send(html))
+    .then((html) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.send(html);
+    })
     .catch((err) => next(err));
 });
 

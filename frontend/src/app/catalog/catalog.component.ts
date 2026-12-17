@@ -114,9 +114,23 @@ export class CatalogComponent implements OnInit {
     return !!(f.brand || f.category || f.gender || f.minPrice !== undefined || f.maxPrice !== undefined || f.search);
   }
 
-  pages(): number[] {
+  /** Faqja e parë, e fundit dhe ato rreth faqes aktuale; null = "…" për faqet e kapërcyera. */
+  pages(): (number | null)[] {
     const total = this.result()?.totalPages ?? 0;
-    return Array.from({ length: total }, (_, i) => i + 1);
+    const current = this.result()?.page ?? 1;
+    const shown = [...new Set([1, current - 1, current, current + 1, total])]
+      .filter(p => p >= 1 && p <= total)
+      .sort((a, b) => a - b);
+    const pages: (number | null)[] = [];
+    shown.forEach((p, i) => {
+      if (i > 0) {
+        const gap = p - shown[i - 1];
+        if (gap === 2) pages.push(p - 1);   // vetëm një faqe mes tyre: shfaqe atë, jo "…"
+        else if (gap > 2) pages.push(null);
+      }
+      pages.push(p);
+    });
+    return pages;
   }
 
   countLabel(): string {
