@@ -15,6 +15,7 @@ import { CartService } from '../services/cart.service';
 import { ToastService } from '../services/toast.service';
 import { FadeImageDirective } from '../directives/fade-image.directive';
 import { ImgPipe } from '../pipes/img.pipe';
+import { MetaPixelService } from '../services/meta-pixel.service';
 
 interface Spec {
   label: string;
@@ -38,6 +39,7 @@ export class ProductDetailComponent {
   readonly cart = inject(CartService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly pixel = inject(MetaPixelService);
   added = signal(false);
   origin = signal('50% 50%');
 
@@ -68,6 +70,13 @@ export class ProductDetailComponent {
       takeUntilDestroyed()
     ).subscribe(product => {
       this.product.set(product);
+      if (product) {
+        this.pixel.track('ViewContent', {
+          content_ids: [product.modelCode],
+          content_name: `${product.brand} ${product.name}`,
+          value: product.price
+        });
+      }
       this.notFound.set(product === null);
       if (product === null) this.response?.status(404);
       this.loading.set(false);

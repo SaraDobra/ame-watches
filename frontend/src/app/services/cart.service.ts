@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { CartItem } from '../models/order.models';
 import { ProductDetail } from '../models/catalog.models';
 import { CatalogService } from './catalog.service';
+import { MetaPixelService } from './meta-pixel.service';
 
 const STORAGE_KEY = 'ame-cart-v1';
 export const MAX_PER_PRODUCT = 10;
@@ -12,6 +13,7 @@ export const MAX_PER_PRODUCT = 10;
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly catalog = inject(CatalogService);
+  private readonly pixel = inject(MetaPixelService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly items = signal<CartItem[]>([]);
@@ -44,6 +46,7 @@ export class CartService {
       this.update(items => items.map(item => item.productId === product.id
         ? { ...item, quantity: Math.min(item.quantity + quantity, maxQuantity), maxQuantity, price: product.price }
         : item));
+      this.trackAdd(product, quantity);
       return 'added';
     }
 
@@ -58,7 +61,17 @@ export class CartService {
       quantity: Math.min(quantity, maxQuantity),
       maxQuantity
     }]);
+    this.trackAdd(product, quantity);
     return 'added';
+  }
+
+  private trackAdd(product: ProductDetail, quantity: number): void {
+    this.pixel.track('AddToCart', {
+      content_ids: [product.modelCode],
+      content_name: `${product.brand} ${product.name}`,
+      value: product.price * quantity,
+      num_items: quantity
+    });
   }
 
   setQuantity(productId: number, quantity: number): void {
